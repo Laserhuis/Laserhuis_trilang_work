@@ -188,7 +188,88 @@ apiRouter.get("/albums/:id/images", (req, res) => {
   res.json(albumImages);
 });
 
+// Server-side proxy to discover folders & images on the user's subdomain without CORS issues
+apiRouter.get("/gallery/sync-subdomain", async (req, res) => {
+  const rawUrl = String(req.query.url || "").trim().replace(/\/+$/, "");
+  if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
+    res.status(400).json({ ok: false, error: "Valid subdomain URL starting with https:// is required." });
+    return;
+  }
+
+  const candidateUrls = [
+    `${rawUrl}/api.php?action=list`,
+    `${rawUrl}/manifest.json`,
+    `${rawUrl}/gallery/api.php?action=list`,
+  ];
+
+  for (const target of candidateUrls) {
+    try {
+      const response = await fetch(target, {
+        headers: { "User-Agent": "Laserhuis-Gallery-Sync/1.0", Accept: "application/json" },
+      });
+      if (response.ok) {
+        const text = await response.text();
+        try {
+          const json = JSON.parse(text);
+          if (json && (Array.isArray(json.folders) || Array.isArray(json))) {
+            res.json({
+              ok: true,
+              sourceUrl: target,
+              baseUrl: json.baseUrl || rawUrl,
+              folders: Array.isArray(json.folders) ? json.folders : json,
+            });
+            return;
+          }
+        } catch {
+          // Not JSON, try next candidate
+        }
+      }
+    } catch {
+      // Try next candidate
+    }
+  }
+
+  res.status(404).json({
+    ok: false,
+    error: `Could not reach api.php or manifest.json at ${rawUrl}. Make sure you have uploaded api.php to the root of your subdomain.`,
+  });
+});
+
+// Server-side binary image download proxy (guarantees true PNG/JPG binary download without CORS or HTML fallback issues)
+apiRouter.get("/gallery/download-proxy", async (req, res) => {
+  const targetUrl = String(req.query.url || "").trim();
+  const filename = String(req.query.filename || "laserhuis_image.png").replace(/["\r\n]/g, "");
+
+  if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) {
+    res.status(400).json({ error: "Valid external image URL required" });
+    return;
+  }
+
+  try {
+    const response = await fetch(targetUrl, {
+      headers: { "User-Agent": "Laserhuis-Gallery-Downloader/1.0" },
+    });
+    if (!response.ok) {
+      res.status(404).json({ error: "Image not found on remote server" });
+      return;
+    }
+    const contentType = response.headers.get("content-type") || "image/png";
+    if (contentType.includes("text/html")) {
+      res.status(404).json({ error: "Remote server returned HTML instead of an image" });
+      return;
+    }
+    const arrayBuffer = await response.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+    res.setHeader("Content-Type", contentType.startsWith("image/") ? contentType : "image/png");
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    res.send(buffer);
+  } catch (err: any) {
+    res.status(502).json({ error: err?.message || "Failed to fetch remote image" });
+  }
+});
+
 const newsletterSubscribers: string[] = [];
+
 
 apiRouter.post("/brand-inquiry", async (req, res) => {
   const { name, company, email, machineType, message } = req.body || {};

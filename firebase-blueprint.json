@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "GalleryConfig": {
+      "title": "GalleryConfig",
+      "description": "Configuration for the Laserhuis Gallery external subdomain and sync status.",
+      "type": "object",
+      "properties": {
+        "subdomainUrl": {
+          "type": "string",
+          "description": "Base URL of the subdomain hosting gallery folders (e.g. https://gallery.laserhuis.com)",
+          "maxLength": 256
+        },
+        "useSubdomain": {
+          "type": "boolean",
+          "description": "Whether to prioritize loading images from the subdomain URL"
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last subdomain manifest synchronization",
+          "maxLength": 64
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Email of the owner who updated the config",
+          "maxLength": 128
+        }
+      },
+      "required": ["subdomainUrl", "useSubdomain"]
+    },
+    "GalleryAlbum": {
+      "title": "GalleryAlbum",
+      "description": "Custom or synced gallery album metadata and image list.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique album identifier",
+          "maxLength": 128
+        },
+        "folder": {
+          "type": "string",
+          "description": "Folder name on the subdomain or local gallery",
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "description": "Display title of the album",
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "description": "Category label",
+          "maxLength": 100
+        },
+        "recommendedLaser": {
+          "type": "string",
+          "description": "Recommended laser setup string",
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "description": "Album description",
+          "maxLength": 1000
+        },
+        "cover": {
+          "type": "string",
+          "description": "Cover image URL or path",
+          "maxLength": 1024
+        },
+        "imageCount": {
+          "type": "number",
+          "description": "Number of images in the album"
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "Whether the album was hidden/deleted by the owner"
+        }
+      },
+      "required": ["id", "folder", "name"]
+    }
+  },
+  "firestore": {
+    "/gallery_config/{configId}": {
+      "schema": { "$ref": "#/entities/GalleryConfig" },
+      "description": "Global configuration for the gallery subdomain and sync state."
+    },
+    "/gallery_albums/{albumId}": {
+      "schema": { "$ref": "#/entities/GalleryAlbum" },
+      "description": "Synced or custom albums managed by the site owner."
+    }
+  }
+}
