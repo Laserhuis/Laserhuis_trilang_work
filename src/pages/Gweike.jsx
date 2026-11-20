@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from "react-router-dom";
 import { 
   ExternalLink, 
   Zap, 
@@ -197,9 +198,9 @@ export default function GweikePage() {
         <div className="max-w-7xl mx-auto">
           {/* Breadcrumb */}
           <nav className="flex items-center text-xs text-slate-400 mb-6 space-x-2">
-            <a href="/" className="hover:text-amber-400 transition-colors">Home</a>
+            <Link to="/" className="hover:text-amber-400 transition-colors">Home</Link>
             <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-            <a href="/brands" className="hover:text-amber-400 transition-colors">{isNl ? 'Merken' : 'Brands'}</a>
+            <Link to="/brands" className="hover:text-amber-400 transition-colors">{isNl ? 'Merken' : 'Brands'}</Link>
             <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
             <span className="text-indigo-400 font-medium">Gweike Cloud</span>
           </nav>

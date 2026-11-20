@@ -1,15 +1,16 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
+import { Link } from "react-router-dom";
 import { Zap, Send, Sparkles, Keyboard, ShieldAlert, Facebook, HelpCircle, DollarSign, Ruler, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { subscribeNewsletter } from "../lib/api";
 import { useLanguage } from "@/context/LanguageContext";
-import { 
-  DitheringGuideModal, 
-  LightBurnCheatSheetModal, 
-  LaserSafetyModal,
-  LaserCostCalculatorModal,
-  RotaryAndKerfModal
-} from "./ResourceModals";
+// Loaded on demand: the resource modals are large and only needed after a click.
+const modal = (name) => lazy(() => import("./ResourceModals").then((m) => ({ default: m[name] })));
+const DitheringGuideModal = modal("DitheringGuideModal");
+const LightBurnCheatSheetModal = modal("LightBurnCheatSheetModal");
+const LaserSafetyModal = modal("LaserSafetyModal");
+const LaserCostCalculatorModal = modal("LaserCostCalculatorModal");
+const RotaryAndKerfModal = modal("RotaryAndKerfModal");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -157,22 +158,20 @@ export const Footer = () => {
                   </button>
                 </li>
                 <li>
-                  <a
-                    href="/em-smart"
+                  <Link to="/em-smart"
                     className="inline-flex items-center gap-2 hover:text-cyan-300 transition-colors group"
                   >
                     <Zap className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition-transform" />
                     <span>EM-Smart Lasers Hub</span>
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a
-                    href="/gweike"
+                  <Link to="/gweike"
                     className="inline-flex items-center gap-2 hover:text-indigo-400 transition-colors group"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-indigo-400 group-hover:scale-110 transition-transform" />
                     <span>Gweike Cloud Lasers Hub</span>
-                  </a>
+                  </Link>
                 </li>
                 <li>
                   <a
@@ -209,6 +208,7 @@ export const Footer = () => {
       </footer>
 
       {/* Render Active Resource Modal */}
+      <Suspense fallback={null}>
       {activeModal === "dithering" && (
         <DitheringGuideModal onClose={() => setActiveModal(null)} />
       )}
@@ -224,6 +224,7 @@ export const Footer = () => {
       {activeModal === "safety" && (
         <LaserSafetyModal onClose={() => setActiveModal(null)} />
       )}
+      </Suspense>
     </>
   );
 };
