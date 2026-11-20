@@ -144,7 +144,7 @@ export default function Brands() {
           "@type": "CollectionPage",
           "name": t("brands.title", "Laser Engraving Manufacturers & Brands"),
           "description": t("brands.intro_p1", "Comprehensive reference directory of diode, CO2, Fiber, and MOPA laser engraving machine manufacturers."),
-          "url": "https://laserhuis.com/brands",
+          "url": "https://www.laserhuis.com/brands",
           "mainEntity": {
             "@type": "ItemList",
             "numberOfItems": BRANDS_DIRECTORY.length,

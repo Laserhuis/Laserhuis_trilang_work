@@ -1050,11 +1050,11 @@ export default function Gallery() {
           name: "Laserhuis Free Laser Engraving & CNC Gallery",
           description:
             "43 free categories of high-resolution laser engraving images, 3D grayscale reliefs, vector line art, and CNC craft images.",
-          url: "https://laserhuis.com/gallery",
+          url: "https://www.laserhuis.com/gallery",
           creator: {
             "@type": "Organization",
             name: "Laserhuis",
-            url: "https://laserhuis.com"
+            url: "https://www.laserhuis.com"
           }
         })}
       </script>

@@ -1,13 +1,25 @@
 {
   "version": 2,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/cnc-calculator", "destination": "/sainsmart/cnc-calculator", "permanent": true },
+    { "source": "/:lang(nl|fr)/cnc-calculator", "destination": "/:lang/sainsmart/cnc-calculator", "permanent": true },
+    { "source": "/fiber-laser/:path+", "destination": "/fiber-laser", "permanent": true },
+    { "source": "/:lang(nl|fr)/fiber-laser/:path+", "destination": "/:lang/fiber-laser", "permanent": true }
+  ],
   "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/index.ts" },
+    { "source": "/favourites", "destination": "/index.html" },
+    { "source": "/:lang(nl|fr)/favourites", "destination": "/:lang/index.html" }
+  ],
+  "headers": [
     {
-      "source": "/api/:path*",
-      "destination": "/api/index.ts"
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/((?!api|_vercel).*)",
-      "destination": "/index.html"
+      "source": "/images/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
     }
   ]
 }

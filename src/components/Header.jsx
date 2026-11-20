@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Search, Zap, Menu, X, Layers, BookOpen, Cpu, Image, Youtube, Package, Info, Heart, Wand2, GitCompare, Sparkles } from "lucide-react";
-import { searchAll } from "@/lib/search";
 import { useLanguage } from "@/context/LanguageContext";
 import { LanguageSelector } from "@/components/LanguageSelector";
 
@@ -35,8 +34,14 @@ export const Header = () => {
 
   useEffect(() => {
     if (!q.trim()) { setResults(null); return; }
-    setResults(searchAll(q.trim()));
-    setOpen(true);
+    let cancelled = false;
+    // The search index (all tutorials, reviews and settings) is loaded on first use.
+    import("@/lib/search").then(({ searchAll }) => {
+      if (cancelled) return;
+      setResults(searchAll(q.trim()));
+      setOpen(true);
+    });
+    return () => { cancelled = true; };
   }, [q]);
 
   useEffect(() => {

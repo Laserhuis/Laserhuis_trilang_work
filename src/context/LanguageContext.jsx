@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useEffect } from "react";
+import { splitLangPath, localizePath } from "@/lib/i18nRoutes";
 
 export const LANGUAGES = [
   { code: "en", label: "English", short: "EN", flag: "🇬🇧" },
@@ -1099,33 +1100,20 @@ const LanguageContext = createContext({
   translateLaserType: (type) => type,
 });
 
-export const LanguageProvider = ({ children }) => {
-  const [language, setLanguageState] = useState(() => {
+export const LanguageProvider = ({ children, lang = "en" }) => {
+  // The language is part of the URL (/, /nl/..., /fr/...), so it is fixed for this page load.
+  const language = ["en", "nl", "fr"].includes(lang) ? lang : "en";
+
+  // Switching language loads the same page under the other language's URL.
+  const setLanguage = (newLang) => {
+    if (!["en", "nl", "fr"].includes(newLang) || newLang === language) return;
     try {
-      const saved = localStorage.getItem(STORAGE_LANG_KEY);
-      if (saved && ["en", "nl", "fr"].includes(saved)) {
-        return saved;
-      }
-      // Check browser navigator language
-      if (typeof navigator !== "undefined" && navigator.language) {
-        const navLang = navigator.language.slice(0, 2).toLowerCase();
-        if (["nl", "fr"].includes(navLang)) return navLang;
-      }
+      localStorage.setItem(STORAGE_LANG_KEY, newLang);
     } catch {
       // ignore
     }
-    return "en";
-  });
-
-  const setLanguage = (newLang) => {
-    if (["en", "nl", "fr"].includes(newLang)) {
-      setLanguageState(newLang);
-      try {
-        localStorage.setItem(STORAGE_LANG_KEY, newLang);
-      } catch {
-        // ignore
-      }
-    }
+    const { path } = splitLangPath(window.location.pathname);
+    window.location.assign(localizePath(newLang, path) + window.location.search + window.location.hash);
   };
 
   const t = (key, fallback = "") => {

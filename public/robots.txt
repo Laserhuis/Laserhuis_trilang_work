@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
 
-# Host & Sitemap
-Host: https://laserhuis.com
-Sitemap: https://laserhuis.com/sitemap.xml
+Sitemap: https://www.laserhuis.com/sitemap.xml
